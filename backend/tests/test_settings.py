@@ -17,15 +17,14 @@ class SettingsTests(unittest.TestCase):
     def test_split_files_resolve_relative_to_config_and_apply_corridor_limits(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            config = {"layout": {"file": "layout.yaml"}, "algorithms_file": "timing.yaml"}
-            config.update({key: load_settings()[key] for key in ("server", "mtb", "hjop")})
+            config = {key: load_settings()[key] for key in ("server", "mtb", "hjop")}
             (root / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
             (root / "layout.yaml").write_text('groups: [{name: Hall, address: "1:0", algorithm: chodba}]', encoding="utf-8")
             light = load_settings()["light"]
             light.update(sunrise="06:00", sunset="20:00")
             light["corridor"].update(pause_min_seconds=1, pause_max_seconds=1, min_on_seconds=42, max_on_seconds=42)
-            (root / "timing.yaml").write_text(yaml.safe_dump(light), encoding="utf-8")
-            settings = load_settings(root / "config.yaml")
+            (root / "algorithms.yaml").write_text(yaml.safe_dump(light), encoding="utf-8")
+            settings = load_settings(root)
             # Windows may return either the short (8.3) or full form of a path.
             self.assertTrue(Path(settings["configurate"]).samefile(root / "layout.yaml"))
             service = LightingService(settings)
@@ -67,14 +66,13 @@ class SettingsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             config = root / "config.yaml"
-            data = {"layout": {"file": "layout.yaml"}, "algorithms_file": "timing.yaml"}
-            data.update({key: load_settings()[key] for key in ("server", "mtb", "hjop")})
+            data = {key: load_settings()[key] for key in ("server", "mtb", "hjop")}
             config.write_text(yaml.safe_dump(data), encoding="utf-8")
             with self.assertRaises(FileNotFoundError):
-                load_settings(config)
-            (root / "timing.yaml").write_text('[]', encoding="utf-8")
+                load_settings(root)
+            (root / "algorithms.yaml").write_text('[]', encoding="utf-8")
             with self.assertRaises(ValueError):
-                load_settings(config)
+                load_settings(root)
 
     def test_corridor_rejects_invalid_on_interval(self):
         settings = load_settings()
@@ -87,10 +85,29 @@ class SettingsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with patch("pathlib.Path.cwd", return_value=Path(folder)):
                 settings = load_settings()
-        self.assertEqual(Path(settings["configurate"]).parent, BASE_DIR / "config")
+        self.assertEqual(Path(settings["configurate"]).parent.parent, BASE_DIR / "config")
         self.assertTrue(Path(settings["configurate"]).is_file())
         self.assertIn("sunrise", settings["light"])
         self.assertIn("household", settings["light"])
+
+
+    def test_selector_chooses_profile_and_explicit_directory_overrides_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            config = root / "config"
+            config.mkdir()
+            (config / "config.yaml").write_text("active: kmzh0\n", encoding="utf-8")
+            sample = load_settings(BASE_DIR / "config" / "test")
+            for name, port in (("kmzh0", 8001), ("test", 8002)):
+                profile = config / name
+                profile.mkdir()
+                connections = {key: copy.deepcopy(sample[key]) for key in ("server", "mtb", "hjop")}
+                connections["server"]["port"] = port
+                (profile / "config.yaml").write_text(yaml.safe_dump(connections), encoding="utf-8")
+                (profile / "algorithms.yaml").write_text(yaml.safe_dump(sample["light"]), encoding="utf-8")
+            with patch("configurate.BASE_DIR", root):
+                self.assertEqual(load_settings()["server"]["port"], 8001)
+                self.assertEqual(load_settings(config / "test")["server"]["port"], 8002)
 
 
 class YamlErrorsTests(unittest.TestCase):
@@ -109,12 +126,11 @@ class YamlErrorsTests(unittest.TestCase):
     def test_algorithm_yaml_error_identifies_algorithm_file(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            data = {"layout": {"file": "layout.yaml"}, "algorithms_file": "timing.yaml"}
-            data.update({key: load_settings()[key] for key in ("server", "mtb", "hjop")})
+            data = {key: load_settings()[key] for key in ("server", "mtb", "hjop")}
             (root / "config.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
-            (root / "timing.yaml").write_text("sunrise: [\n", encoding="utf-8")
-            with self.assertRaisesRegex(ConfigurationError, r"Neplatný YAML.*timing\.yaml"):
-                load_settings(root / "config.yaml")
+            (root / "algorithms.yaml").write_text("sunrise: [\n", encoding="utf-8")
+            with self.assertRaisesRegex(ConfigurationError, r"Neplatný YAML.*algorithms\.yaml"):
+                load_settings(root)
 
     def test_layout_yaml_error_uses_same_readable_message(self):
         with tempfile.TemporaryDirectory() as folder:

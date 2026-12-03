@@ -15,11 +15,9 @@ class UpdateRequest(BaseModel):
 
 
 def create_app(settings=None):
-    settings = settings if settings is not None else load_settings()
-
     @asynccontextmanager
     async def lifespan(app):
-        service = LightingService(settings)
+        service = LightingService(settings if settings is not None else load_settings())
         app.state.service = service
         await service.start()
         try:

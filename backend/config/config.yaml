@@ -1,29 +1,3 @@
-# Po změně nastavení restartujte backend. Limity a prodlevy jsou v sekundách.
-
-# Struktura kolejiště; cesty jsou relativní vůči tomuto souboru.
-layout:
-  file: "vystava_test.yaml"
-
-# Časy, intervaly a rozvrhy algoritmů.
-algorithms_file: "algorithms.yaml"
-
-server:
-  host: "0.0.0.0"  # 0.0.0.0 = přístup z LAN
-  port: 8000  # HTTP API a WebSocket
-
-# Spojení s MTB démonem.
-mtb:
-  host: "127.0.0.1"  # 127.0.0.1 = počítač s backendem
-  port: 3841
-  timeout: 5  # Limit připojení a potvrzení příkazu
-  reconnect_delay: 3  # Prodleva před opakováním
-
-# Spojení s panelovým serverem hJOP.
-hjop:
-  enabled: true  # true = přednostně hJOP, jinak systémový čas; false = pouze systémový
-  host: "localhost"  # localhost = počítač s backendem
-  port: 5896
-  timeout: 5  # Limit připojení a první synchronizace
-  reconnect_delay: 3  # Prodleva před novým připojením
-  idle_timeout: 20  # Limit čekání na zprávu včetně PING
-  sync_timeout: 240  # Limit synchronizace běžícího modelového času
+# Aktivní konfigurace: kmzh0, test, lrkvttt nebo lrkvth0.
+active: test
+#active: kmzh0 # výstava

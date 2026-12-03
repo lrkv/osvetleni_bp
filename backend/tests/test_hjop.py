@@ -26,8 +26,7 @@ class LayoutTests(unittest.TestCase):
             manager._process_item({"name": "Conflict", "address": "1:0", "adress": "1:1"})
 
     def test_exhibition_layout_updates_single_light_and_group(self):
-        settings = load_settings()
-        settings["configurate"] = "vystava_test.yaml"
+        settings = load_settings(Path(__file__).resolve().parents[1] / "config" / "test")
         service = LightingService(settings)
         leaves = [item for item in service.manager.items_by_id.values() if 'items' not in item]
         self.assertEqual(len(leaves), 15)
@@ -95,7 +94,7 @@ class ClockTests(unittest.TestCase):
         system_time.now.return_value = datetime(2026, 10, 30, 22, 0)
         settings = load_settings()
         settings["hjop"]["enabled"] = True
-        settings["configurate"] = "lrkv_tt.yaml"
+        settings["configurate"] = str(Path(__file__).resolve().parents[1] / "config/lrkvttt/layout.yaml")
         service = LightingService(settings)
         service.manager.items_by_id = {
             1: {"id": 1, "name": "Shop", "address": "1:0", "algorithm": "prodejna"},
@@ -155,7 +154,7 @@ class ClockTests(unittest.TestCase):
     def test_corridor_durations_stay_real_seconds(self):
         settings = load_settings()
         settings["hjop"]["enabled"] = True
-        settings["configurate"] = "lrkv_tt.yaml"
+        settings["configurate"] = str(Path(__file__).resolve().parents[1] / "config/lrkvttt/layout.yaml")
         service = LightingService(settings)
         service.manager.items_by_id = {
             1: {"id": 1, "name": "Hall", "address": "1:0", "algorithm": "chodba"},

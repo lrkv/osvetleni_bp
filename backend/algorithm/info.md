@@ -7,13 +7,14 @@ název zobrazovaný na webu; upravuje se přímo v příslušné třídě.
 
 ## Kde se nastavují
 
-- `backend/config/config.yaml`: soubor struktury kolejiště, připojení
-  serveru, MTB a hJOP. Klíč `algorithms_file` určuje soubor nastavení algoritmů.
-- `backend/config/algorithms.yaml`: časy východu a západu slunce, intervaly
-  chodby a rozvrh domácností. Následující popis uvádí současné hodnoty tohoto souboru.
-- YAML se strukturou kolejiště: u každého světla klíč `algorithm` vybírá algoritmus,
-  například `algorithm: domacnost`. Konkrétní soubor vybírá `layout.file`
-  v `config.yaml`.
+Složku kolejiště vybírá `active` v `backend/config/config.yaml` nebo argument
+při startu backendu. V této složce najdete:
+
+- `config.yaml`: nastavení serveru aplikace a připojení k MTB a hJOP.
+- `algorithms.yaml`: časy východu a západu slunce, intervaly chodby a rozvrh
+  domácností. Následující příklady vycházejí z dodaných nastavení.
+- `layout.yaml`: struktura kolejiště. Klíč `algorithm` u světla vybírá algoritmus,
+  například `algorithm: domacnost`.
 
 Konfigurační hodnoty jsou povinné; Python nedoplňuje náhradní nastavení.
 Chybějící nebo neznámá položka způsobí chybu při startu s názvem položky.

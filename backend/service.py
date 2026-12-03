@@ -3,7 +3,7 @@ import json
 import logging
 from datetime import datetime
 
-from configurate import BASE_DIR, ConfigManager, SUPPORTED_ALGORITHMS
+from configurate import ConfigManager, SUPPORTED_ALGORITHMS
 from mtb import DaemonClient
 from hjop import HjopClock
 from algorithm import ALGORITHM_LABELS
@@ -46,12 +46,12 @@ class LatestUpdates:
 class LightingService:
     def __init__(self, settings):
         mapping(settings, ('configurate', 'light', 'server', 'mtb', 'hjop'), 'config')
-        text(settings['configurate'], 'layout.file')
+        text(settings['configurate'], 'layout.yaml')
         ServerConfig.from_mapping(settings['server'])
         hjop_config = HjopConfig.from_mapping(settings['hjop'])
         mtb_config = MtbConfig.from_mapping(settings['mtb'])
         self.manager = ConfigManager.from_settings(settings['light'])
-        self.manager.load_yaml(BASE_DIR / "config" / settings["configurate"])
+        self.manager.load_yaml(settings["configurate"])
         self.sunrise = str(settings["light"]["sunrise"])
         self.sunset = str(settings["light"]["sunset"])
         self.subscribers = set()

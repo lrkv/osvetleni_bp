@@ -15,20 +15,21 @@ BASE_DIR = Path(__file__).resolve().parent
 SUPPORTED_ALGORITHMS = tuple(ALGORITHMS)
 
 
-def load_settings(file_source=None):
-    path = Path(file_source) if file_source else BASE_DIR / "config" / "config.yaml"
-    path = path.resolve()
+def load_settings(config_dir=None):
+    if config_dir is None:
+        selector = BASE_DIR / "config" / "config.yaml"
+        selection = read_mapping(selector)
+        mapping(selection, ("active",), str(selector))
+        text(selection["active"], f"{selector}.active")
+        config_dir = selector.parent / selection["active"]
 
-    data = read_mapping(path)
-    mapping(data, ('layout', 'algorithms_file', 'server', 'mtb', 'hjop'), str(path))
-    mapping(data['layout'], ('file',), 'layout')
-    text(data['layout']['file'], 'layout.file')
-    text(data['algorithms_file'], 'algorithms_file')
-    algorithms_path = path.parent / data.pop('algorithms_file')
-    light = read_mapping(algorithms_path)
-    data['configurate'] = str((path.parent / data.pop('layout')['file']).resolve())
-    data['light'] = light
-    return data
+    directory = Path(config_dir).resolve()
+    path = directory / "config.yaml"
+    settings = read_mapping(path)
+    mapping(settings, ("server", "mtb", "hjop"), str(path))
+    settings["light"] = read_mapping(directory / "algorithms.yaml")
+    settings["configurate"] = str(directory / "layout.yaml")
+    return settings
 
 
 class ConfigManager:
@@ -83,7 +84,7 @@ class ConfigManager:
         self.next_id += 1
         return current_id
 
-    def load_yaml(self, file_path='railway00.yaml'):
+    def load_yaml(self, file_path):
         self._instances.clear()
         for instance in self._shared.values():
             instance.reset()

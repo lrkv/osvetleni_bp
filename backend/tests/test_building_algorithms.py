@@ -29,8 +29,7 @@ class BuildingAlgorithmsTests(unittest.TestCase):
             self.assertEqual(self.at("vyloha", time), 1)
 
     def test_all_new_modes_are_accepted_and_published(self):
-        settings = load_settings()
-        settings["configurate"] = "lrkv_tt.yaml"
+        settings = load_settings(Path(__file__).resolve().parents[1] / "config" / "lrkvttt")
         service = LightingService(settings)
         for mode in ("domacnost", "chodba", "prodejna", "vyloha"):
             self.assertIn(mode, SUPPORTED_ALGORITHMS)

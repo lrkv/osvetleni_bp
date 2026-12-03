@@ -61,13 +61,23 @@ nasazenou kopii nebo nasaďte nový build.
 
 ## Nastavení backendu
 
-`backend/config/config.yaml` obsahuje:
+Soubor `backend/config/config.yaml` vybírá aktivní složku. Například:
 
-- `layout.file`: cesta k souboru struktury kolejiště.
-- `algorithms_file`: cesta k nastavení algoritmů (`backend/config/algorithms.yaml`).
-- `hjop`: připojení ke zdroji modelového času.
+```yaml
+active: kmzh0
+```
 
-Cesty jsou relativní vůči `config.yaml`. Používejte aktuální rozdělené konfigurační soubory.
+Dostupné složky jsou `kmzh0`, `test`, `lrkvttt` a `lrkvth0` (ukázkové
+kolejiště z původního `railway00.yaml`). Každá obsahuje sadu tří souborů:
+
+- `config.yaml` – sekce `server`, `mtb` a `hjop`.
+- `algorithms.yaml` – časy, intervaly a rozvrhy algoritmů.
+- `layout.yaml` – skupiny, světla, adresy výstupů a přiřazené algoritmy.
+
+Z kořene projektu spusťte `python backend/main.py`. Pro jednorázový výběr
+předejte cestu ke složce, například `python backend/main.py backend/config/kmzh0`.
+Argument má přednost před výběrem v YAML. Relativní argument se vyhodnocuje vůči
+pracovnímu adresáři, výběr v YAML vůči složce `backend/config`.
 
 - `server.host` a `server.port`: rozhraní a port HTTP/WebSocket serveru.
 - Adresa frontendu se v backendu neomezuje: HTTP povoluje libovolný původ
@@ -79,9 +89,8 @@ Backend přijímá frontend z libovolného DNS jména, IP adresy a portu.
 Seznam povolených adres se nenastavuje.
 
 Spouštějte jednu instanci backendu / jeden Uvicorn worker pro jedno kolejiště.
-Pro běžné spuštění použijte `python backend/main.py`; alternativně
+Pro spuštění s aktivní konfigurací lze použít také
 `uvicorn --app-dir backend web:app --host 0.0.0.0 --port 8000`.
-Cesty ke konfiguracím se odvozují od umístění souborů, nikoli pracovního adresáře.
 
 ## Komunikace a stav
 
@@ -107,7 +116,7 @@ není fyzické měření svítící lampy. Změny algoritmů zůstávají v pam�
 a při restartu se obnoví z YAML.
 
 Podporované algoritmy frontend dostává z backendu. `drazni_osvetleni` zapíná
-15 minut po `sunset` a vypíná 15 minut před `sunrise` z `backend/config/algorithms.yaml`.
+15 minut po `sunset` a vypíná 15 minut před `sunrise` z `algorithms.yaml` aktivního kolejiště.
 Při hodnotách 20:09 a 5:32 svítí od 20:24 včetně do 05:17 (v 05:17 už je vypnuté).
 Interval funguje i přes půlnoc. API neznámé algoritmy odmítá.
 Pokud je nepodporovaný algoritmus už v YAML, backend přesto nastartuje: pro tento
@@ -148,9 +157,9 @@ npm run build
   náhodná pauza 1–5 minut a rozsvícení na 20–30 sekund. První rozsvícení po
   aktivaci v noci také následuje po náhodné pauze. Při východu slunce zhasne
   i případné probíhající rozsvícení. Pauzy lze změnit v `corridor.pause_min_seconds`
-  a `corridor.pause_max_seconds` v `backend/config/algorithms.yaml` (výchozí 60 a 300).
+  a `corridor.pause_max_seconds` v `algorithms.yaml` aktivního kolejiště (výchozí 60 a 300).
 - `prodejna`: svítí od `shop.opening_time` včetně do `shop.closing_time`
-  v `backend/config/algorithms.yaml` (výchozí 07:00–19:00). Podporuje i interval přes půlnoc.
+  v `algorithms.yaml` aktivního kolejiště (výchozí 07:00–19:00). Podporuje i interval přes půlnoc.
 - `vyloha`: svítí nepřetržitě, také v noci.
 
 Východ a západ se berou z `sunrise` a `sunset`. Časové rozvrhy používají
@@ -161,7 +170,7 @@ náhodný průběh. Stav se přepočítává přibližně jednou za sekundu.
 
 ## Čas hJOP
 
-V `backend/config/config.yaml` je spojení s panelovým serverem hJOP:
+V souboru `config.yaml` aktivního kolejiště je spojení s panelovým serverem hJOP:
 
 ```yaml
 hjop:
@@ -221,7 +230,7 @@ z implementace i nabídky a ve všech dodaných YAML nahrazen za `domacnost`.
 v konfiguraci. Rozvrh domácností nezávisí na východu a západu slunce.
 Ve 23:00 se cíl změní ze 40 % na 10 %, v 05:00 z 50 % na 70 %.
 
-V `backend/config/algorithms.yaml`:
+V `algorithms.yaml` aktivního kolejiště:
 
 ```yaml
 household:
@@ -252,7 +261,7 @@ okamžitě a časování domácnosti pro dané světlo zruší. Restart backendu
 vytvoří znovu. Před první synchronizací hJOP se domácnosti řídí systémovým časem backendu.
 
 
-Rozvrh lze měnit v `household.schedule` v `backend/config/algorithms.yaml`.
+Rozvrh lze měnit v `household.schedule` v `algorithms.yaml` aktivního kolejiště.
 Každá položka obsahuje `time: "HH:MM"` a `percent: 0–100`.
 Podíl platí od daného času do další položky; poslední interval pokračuje přes půlnoc
 k prvnímu času. Položky se řadí podle času automaticky, časy se nesmějí opakovat.
@@ -262,7 +271,7 @@ Například `time: "21:00", percent: 70, end_percent: 40` před položkou ve 23:
 znamená pokles ze 70 % na 40 % během dvou hodin. Ve 23:00 začne platit procento
 z nové položky (aktuálně 10 %). Změna rozvrhu vyžaduje restart backendu.
 
-Nastavení chodby je v `backend/config/algorithms.yaml` pod anglickým klíčem `corridor`.
+Nastavení chodby je v `algorithms.yaml` aktivního kolejiště pod anglickým klíčem `corridor`.
 `min_on_seconds` a `max_on_seconds` nastavují délku svícení (výchozí 20–30 s);
 `pause_min_seconds` a `pause_max_seconds` délku pauzy. Vše ve skutečných sekundách.
 Identifikátor algoritmu ve struktuře kolejiště zůstává `chodba`, na webu „Chodba“.
@@ -322,8 +331,8 @@ vlastní pravidla jsou ve třídách.
 
 ## Kontrola konfigurace při startu
 
-Hodnoty nastavení jsou uvedené v `backend/config/config.yaml` a souboru
-určeném klíčem `algorithms_file` (standardně `algorithms.yaml`). Python
+Hodnoty nastavení jsou v souborech `config.yaml` a `algorithms.yaml` ve
+složce aktivního kolejiště. Python
 nedoplňuje náhradní hodnoty. Všechny sekce a jejich položky v dodaných souborech
 jsou povinné; výjimkou je `end_percent` u položky rozvrhu domácností, jehož
 vynechání znamená konstantní podíl. Sekce `server` obsahuje pouze `host` a `port`.

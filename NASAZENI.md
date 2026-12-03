@@ -31,9 +31,11 @@ Na cílový počítač přeneste projekt včetně těchto souborů a složek:
 osvetleni_bp/
 ├── backend/                 # Všechny .py, requirements a YAML soubory, včetně podsložek
 │   └── config/          # Nastavení a struktury kolejišť
-│       ├── config.yaml
-│       ├── algorithms.yaml
-│       └── vystava_test.yaml # Příklad struktury kolejiště
+│       ├── config.yaml      # Výběr aktivní konfigurace
+│       ├── kmzh0/           # Vlastní config.yaml, algorithms.yaml a layout.yaml
+│       ├── test/
+│       ├── lrkvttt/
+│       └── lrkvth0/
 ├── frontend/                # Zdrojové soubory, public, package.json a package-lock.json
 ├── README.md
 └── NASAZENI.md
@@ -65,20 +67,23 @@ Verze Python knihoven jsou omezené rozsahy, nikoli uzamčené na jednu přesnou
 
 ## 4. Nastavení backendu a kolejiště
 
-Otevřete `backend/config/config.yaml`.
-
-### Struktura kolejiště
+Soubor `backend/config/config.yaml` vybírá aktivní složku. Například:
 
 ```yaml
-layout:
-  file: "vystava_test.yaml"
-
-algorithms_file: "algorithms.yaml"
+active: kmzh0
 ```
 
-`layout.file` určuje soubor se skupinami, světly, adresami výstupů a algoritmy.
-Cesty jsou relativní vůči `backend/config/config.yaml`. Vyberte nebo upravte strukturu odpovídající skutečnému kolejišti.
-Časy, intervaly a podíly svítících domácností nastavujte v `backend/config/algorithms.yaml`.
+Dostupné složky jsou `kmzh0`, `test`, `lrkvttt` a `lrkvth0` (ukázkové
+kolejiště z původního `railway00.yaml`). Každá obsahuje sadu tří souborů:
+
+- `config.yaml` – sekce `server`, `mtb` a `hjop`.
+- `algorithms.yaml` – časy, intervaly a rozvrhy algoritmů.
+- `layout.yaml` – skupiny, světla, adresy výstupů a přiřazené algoritmy.
+
+Z kořene projektu spusťte `python backend/main.py`. Pro jednorázový výběr
+předejte cestu ke složce, například `python backend/main.py backend/config/kmzh0`.
+Argument má přednost před výběrem v YAML. Relativní argument se vyhodnocuje vůči
+pracovnímu adresáři, výběr v YAML vůči složce `backend/config`.
 
 ### Server aplikace
 
@@ -354,8 +359,8 @@ Dostupnost MTB Daemona, hJOP, případných ovladačů a hardwaru řešte pro da
 
 ## Kontrola konfigurace při startu
 
-Hodnoty nastavení jsou uvedené v `backend/config/config.yaml` a souboru
-určeném klíčem `algorithms_file` (standardně `algorithms.yaml`). Python
+Hodnoty nastavení jsou v souborech `config.yaml` a `algorithms.yaml` ve
+složce aktivního kolejiště. Python
 nedoplňuje náhradní hodnoty. Všechny sekce a jejich položky v dodaných souborech
 jsou povinné; výjimkou je `end_percent` u položky rozvrhu domácností, jehož
 vynechání znamená konstantní podíl. Sekce `server` obsahuje pouze `host` a `port`.

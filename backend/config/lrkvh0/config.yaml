@@ -6,7 +6,7 @@ server:
 
 # Spojení s MTB démonem.
 mtb:
-  host: "127.0.0.1"  # 127.0.0.1 = počítač s backendem
+  host: "server-h0.lrkv.local"  # 127.0.0.1 = počítač s backendem
   port: 3841
   timeout: 5  # Limit připojení a potvrzení příkazu
   reconnect_delay: 3  # Prodleva před opakováním
@@ -14,7 +14,7 @@ mtb:
 # Spojení s panelovým serverem hJOP.
 hjop:
   enabled: true  # true = přednostně hJOP, jinak systémový čas; false = pouze systémový
-  host: "localhost"  # localhost = počítač s backendem
+  host: "server-h0.lrkv.local"  # localhost = počítač s backendem
   port: 5896
   timeout: 5  # Limit připojení a první synchronizace
   reconnect_delay: 3  # Prodleva před novým připojením

@@ -4,7 +4,8 @@ from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from configurate import load_settings
+
+from config_fixtures import sample_settings
 from connection_config import HjopConfig, MtbConfig
 from hjop import HjopClock
 from mtb import DaemonClient
@@ -14,7 +15,7 @@ from yaml_config import ConfigurationError
 
 class ConnectionConfigTests(unittest.TestCase):
     def test_service_passes_only_typed_connection_sections(self):
-        settings = load_settings()
+        settings = sample_settings()
         service = LightingService(settings)
         self.assertIsInstance(service.model_clock.config, HjopConfig)
         self.assertIsInstance(service.daemon.config, MtbConfig)
@@ -27,7 +28,7 @@ class ConnectionConfigTests(unittest.TestCase):
             service.model_clock.config.host = 'changed'
 
     def test_direct_construction_validates_values_without_defaults(self):
-        settings = load_settings()
+        settings = sample_settings()
         for cls, section in ((HjopConfig, 'hjop'), (MtbConfig, 'mtb')):
             config = cls.from_mapping(settings[section])
             for field, value in (('port', True), ('port', '3841'), ('timeout', float('nan')), ('host', '')):
@@ -41,7 +42,7 @@ class ConnectionConfigTests(unittest.TestCase):
                 cls()
 
     def test_callbacks_are_separate_from_yaml_configuration(self):
-        settings = load_settings()
+        settings = sample_settings()
         calls = []
         clock = HjopClock(HjopConfig.from_mapping(settings['hjop']), on_change=lambda: calls.append('clock'))
         daemon = DaemonClient(MtbConfig.from_mapping(settings['mtb']), on_change=lambda: calls.append('mtb'))

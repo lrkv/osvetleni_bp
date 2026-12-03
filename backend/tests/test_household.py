@@ -9,7 +9,7 @@ from unittest.mock import patch
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config_fixtures import make_manager, make_household, configured_ratio
+from config_fixtures import make_manager, make_household, configured_ratio, sample_settings
 from algorithms import ALGORITHM_LABELS, HouseholdSchedule
 from configurate import BASE_DIR, SUPPORTED_ALGORITHMS, load_settings
 from service import LightingService
@@ -194,7 +194,7 @@ class HouseholdIntegrationTests(unittest.TestCase):
                 if "address" in node:
                     self.assertIn(node["algorithm"], SUPPORTED_ALGORITHMS)
                 visit(node.get("items", []))
-        for path in (BASE_DIR / "config").glob("*.yaml"):
+        for path in (BASE_DIR / "config").glob("*/layout.yaml"):
             with self.subTest(path=path.name):
                 visit(yaml.safe_load(path.read_text(encoding="utf-8")).get("groups", []))
 
@@ -235,7 +235,7 @@ class ConfigurableScheduleTests(unittest.TestCase):
                 HouseholdSchedule(entries)
 
     def test_yaml_preserves_original_schedule(self):
-        schedule = HouseholdSchedule(load_settings()["light"]["household"]["schedule"])
+        schedule = HouseholdSchedule(sample_settings()["light"]["household"]["schedule"])
         for hour in range(24):
             for minute in range(60):
                 now = datetime(2026, 10, 26, hour, minute)

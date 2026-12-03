@@ -1,17 +1,23 @@
 import argparse
 import logging
 
-import uvicorn
-
-from connection_config import ServerConfig
-from configurate import load_settings
-from web import create_app
-
 
 def main():
-    parser = argparse.ArgumentParser(description="Spustí backend osvětlení kolejiště.")
-    parser.add_argument("config_dir", nargs="?", help="Adresář konfigurace. Jinak se použije výběr v backend/config/config.yaml.")
+    parser = argparse.ArgumentParser(
+        usage="%(prog)s config-dir",
+        description="Spustí backend osvětlení kolejiště.",
+    )
+    parser.add_argument("config_dir", metavar="config-dir", nargs="?", help="Cesta k adresáři konfigurace.")
     args = parser.parse_args()
+    if args.config_dir is None:
+        parser.error("no path to config provided")
+
+    import uvicorn
+
+    from connection_config import ServerConfig
+    from configurate import load_settings
+    from web import create_app
+
     settings = load_settings(args.config_dir)
     server = ServerConfig.from_mapping(settings["server"])
     logging.basicConfig(level=logging.INFO)

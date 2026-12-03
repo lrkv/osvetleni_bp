@@ -31,7 +31,6 @@ Na cílový počítač přeneste projekt včetně těchto souborů a složek:
 osvetleni_bp/
 ├── backend/                 # Všechny .py, requirements a YAML soubory, včetně podsložek
 │   └── config/          # Nastavení a struktury kolejišť
-│       ├── config.yaml      # Výběr aktivní konfigurace
 │       ├── kmzh0/           # Vlastní config.yaml, algorithms.yaml a layout.yaml
 │       ├── test/
 │       ├── lrkvttt/
@@ -67,12 +66,6 @@ Verze Python knihoven jsou omezené rozsahy, nikoli uzamčené na jednu přesnou
 
 ## 4. Nastavení backendu a kolejiště
 
-Soubor `backend/config/config.yaml` vybírá aktivní složku. Například:
-
-```yaml
-active: kmzh0
-```
-
 Dostupné složky jsou `kmzh0`, `test`, `lrkvttt` a `lrkvth0` (ukázkové
 kolejiště z původního `railway00.yaml`). Každá obsahuje sadu tří souborů:
 
@@ -80,10 +73,11 @@ kolejiště z původního `railway00.yaml`). Každá obsahuje sadu tří soubor�
 - `algorithms.yaml` – časy, intervaly a rozvrhy algoritmů.
 - `layout.yaml` – skupiny, světla, adresy výstupů a přiřazené algoritmy.
 
-Z kořene projektu spusťte `python backend/main.py`. Pro jednorázový výběr
-předejte cestu ke složce, například `python backend/main.py backend/config/kmzh0`.
-Argument má přednost před výběrem v YAML. Relativní argument se vyhodnocuje vůči
-pracovnímu adresáři, výběr v YAML vůči složce `backend/config`.
+Při spuštění `main.py` je cesta ke složce povinná. Ze složky `backend` spusťte
+`python3 main.py config/kmzh0`. Relativní cesta se vyhodnocuje vůči pracovnímu
+adresáři. Podporované jsou i absolutní cesty mimo repozitář, například
+`python3 main.py /opt/osvetleni/myconfig` nebo
+`python main.py "C:/Users/bla/bla/myconfig"` na Windows.
 
 ### Server aplikace
 
@@ -211,7 +205,7 @@ Otevřete dva terminály. Oba procesy musí zůstat spuštěné.
 **První terminál — backend, z kořenové složky projektu:**
 
 ```powershell
-.\.venv\Scripts\python.exe backend/main.py
+.\.venv\Scripts\python.exe backend/main.py backend/config/kmzh0
 ```
 
 **Druhý terminál — frontend, ze složky `frontend`:**
@@ -328,7 +322,7 @@ Instalační a spouštěcí příkazy se liší od Windows:
 # Z kořenové složky projektu
 python3 -m venv .venv
 .venv/bin/python -m pip install -r backend/requirements.txt
-.venv/bin/python backend/main.py
+.venv/bin/python backend/main.py backend/config/kmzh0
 ```
 
 Ve druhém terminálu:

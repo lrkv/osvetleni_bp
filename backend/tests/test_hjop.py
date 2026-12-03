@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config_fixtures import make_manager, make_hjop
+from config_fixtures import make_manager, make_hjop, sample_settings
 from service import LatestUpdates, LightingService
 from configurate import load_settings
 
@@ -92,7 +92,7 @@ class ClockTests(unittest.TestCase):
     @patch("service.datetime")
     def test_algorithm_uses_model_time_and_static_modes_work_before_sync(self, system_time):
         system_time.now.return_value = datetime(2026, 10, 30, 22, 0)
-        settings = load_settings()
+        settings = sample_settings()
         settings["hjop"]["enabled"] = True
         settings["configurate"] = str(Path(__file__).resolve().parents[1] / "config/lrkvttt/layout.yaml")
         service = LightingService(settings)
@@ -115,7 +115,7 @@ class ClockTests(unittest.TestCase):
     @patch("service.datetime")
     def test_clock_selection_fallback_recovery_and_pause(self, system_time):
         system_time.now.return_value = datetime(2026, 10, 30, 12, 1, 10)
-        settings = load_settings()
+        settings = sample_settings()
         settings["hjop"]["enabled"] = True
         service = LightingService(settings)
         service.manager.items_by_id = {
@@ -152,7 +152,7 @@ class ClockTests(unittest.TestCase):
             check("system", "hjop_disabled", 1)
 
     def test_corridor_durations_stay_real_seconds(self):
-        settings = load_settings()
+        settings = sample_settings()
         settings["hjop"]["enabled"] = True
         settings["configurate"] = str(Path(__file__).resolve().parents[1] / "config/lrkvttt/layout.yaml")
         service = LightingService(settings)

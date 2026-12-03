@@ -5,16 +5,16 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config_fixtures import make_manager
+from config_fixtures import make_manager, sample_settings, TEST_CONFIG
 from algorithms import evaluate_algorithm, parse_time_to_datetime
-from configurate import SUPPORTED_ALGORITHMS, load_settings
+from configurate import SUPPORTED_ALGORITHMS
 
 
 class RailwayLightingTests(unittest.TestCase):
     def evaluate_at(self, instant, sunrise="5:32", sunset="20:09"):
         with patch("algorithms.datetime", wraps=datetime) as clock:
             clock.now.return_value = datetime.fromisoformat(instant)
-            return evaluate_algorithm("drazni_osvetleni", sunrise, sunset)
+            return evaluate_algorithm("drazni_osvetleni", sunrise, sunset, config_dir=TEST_CONFIG)
 
     def test_switching_boundaries_and_midnight(self):
         cases = {
@@ -57,7 +57,7 @@ class RailwayLightingTests(unittest.TestCase):
             self.assertEqual(self.evaluate_at(instant, "00:10", "23:55"), 0)
 
     def test_manager_uses_config_times_and_accepts_algorithm(self):
-        settings = load_settings()
+        settings = sample_settings()
         sunrise, sunset = str(settings["light"]["sunrise"]), str(settings["light"]["sunset"])
         manager = make_manager()
         item = {"id": 1, "name": "Peron 1", "address": "1:2", "algorithm": "trvale_vypnuto"}

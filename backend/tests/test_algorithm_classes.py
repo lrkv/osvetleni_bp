@@ -4,9 +4,9 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config_fixtures import make_manager
+from config_fixtures import make_manager, sample_settings
 from algorithm import Algorithm, ALGORITHMS, ALGORITHM_LABELS
-from configurate import ConfigManager, load_settings
+from configurate import ConfigManager
 
 
 class AlgorithmClassTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class AlgorithmClassTests(unittest.TestCase):
         self.assertEqual(len({cls.__module__ for cls in ALGORITHMS.values()}), len(ALGORITHMS))
         for identifier, cls in ALGORITHMS.items():
             with self.subTest(identifier=identifier):
-                instance = ConfigManager.from_settings(load_settings()["light"]).algorithm_for({"id": 1, "algorithm": identifier})
+                instance = ConfigManager.from_settings(sample_settings()["light"]).algorithm_for({"id": 1, "algorithm": identifier})
                 self.assertIsInstance(instance, Algorithm)
                 self.assertEqual(instance.identifier, identifier)
                 self.assertEqual(ALGORITHM_LABELS[identifier], instance.name())

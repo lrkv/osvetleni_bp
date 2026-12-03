@@ -7,8 +7,8 @@ název zobrazovaný na webu; upravuje se přímo v příslušné třídě.
 
 ## Kde se nastavují
 
-Složku kolejiště vybírá `active` v `backend/config/config.yaml` nebo argument
-při startu backendu. V této složce najdete:
+Složku kolejiště předejte jako argument při spuštění `main.py`. Ve složce
+kolejiště najdete:
 
 - `config.yaml`: nastavení serveru aplikace a připojení k MTB a hJOP.
 - `algorithms.yaml`: časy východu a západu slunce, intervaly chodby a rozvrh

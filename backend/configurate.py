@@ -4,7 +4,7 @@ from datetime import datetime
 
 import re
 from functools import partial
-from yaml_config import ConfigurationError, mapping, text, read_mapping
+from yaml_config import ConfigurationError, mapping, read_mapping
 from algorithm import ALGORITHMS, CorridorLighting, HouseholdLighting, Shop
 
 logger = logging.getLogger(__name__)
@@ -15,14 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent
 SUPPORTED_ALGORITHMS = tuple(ALGORITHMS)
 
 
-def load_settings(config_dir=None):
-    if config_dir is None:
-        selector = BASE_DIR / "config" / "config.yaml"
-        selection = read_mapping(selector)
-        mapping(selection, ("active",), str(selector))
-        text(selection["active"], f"{selector}.active")
-        config_dir = selector.parent / selection["active"]
-
+def load_settings(config_dir):
     directory = Path(config_dir).resolve()
     path = directory / "config.yaml"
     settings = read_mapping(path)

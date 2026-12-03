@@ -11,7 +11,7 @@ Python 3.11 nebo novější. Z kořene projektu:
 
 ```powershell
 python -m pip install -r backend/requirements.txt
-python backend/main.py
+python backend/main.py backend/config/kmzh0
 ```
 
 Ve druhém terminálu:
@@ -61,12 +61,6 @@ nasazenou kopii nebo nasaďte nový build.
 
 ## Nastavení backendu
 
-Soubor `backend/config/config.yaml` vybírá aktivní složku. Například:
-
-```yaml
-active: kmzh0
-```
-
 Dostupné složky jsou `kmzh0`, `test`, `lrkvttt` a `lrkvth0` (ukázkové
 kolejiště z původního `railway00.yaml`). Každá obsahuje sadu tří souborů:
 
@@ -74,10 +68,11 @@ kolejiště z původního `railway00.yaml`). Každá obsahuje sadu tří soubor�
 - `algorithms.yaml` – časy, intervaly a rozvrhy algoritmů.
 - `layout.yaml` – skupiny, světla, adresy výstupů a přiřazené algoritmy.
 
-Z kořene projektu spusťte `python backend/main.py`. Pro jednorázový výběr
-předejte cestu ke složce, například `python backend/main.py backend/config/kmzh0`.
-Argument má přednost před výběrem v YAML. Relativní argument se vyhodnocuje vůči
-pracovnímu adresáři, výběr v YAML vůči složce `backend/config`.
+Při spuštění `main.py` je cesta ke složce povinná. Ze složky `backend` spusťte
+`python3 main.py config/kmzh0`. Relativní cesta se vyhodnocuje vůči pracovnímu
+adresáři. Podporované jsou i absolutní cesty mimo repozitář, například
+`python3 main.py /opt/osvetleni/myconfig` nebo
+`python main.py "C:/Users/bla/bla/myconfig"` na Windows.
 
 - `server.host` a `server.port`: rozhraní a port HTTP/WebSocket serveru.
 - Adresa frontendu se v backendu neomezuje: HTTP povoluje libovolný původ
@@ -89,8 +84,6 @@ Backend přijímá frontend z libovolného DNS jména, IP adresy a portu.
 Seznam povolených adres se nenastavuje.
 
 Spouštějte jednu instanci backendu / jeden Uvicorn worker pro jedno kolejiště.
-Pro spuštění s aktivní konfigurací lze použít také
-`uvicorn --app-dir backend web:app --host 0.0.0.0 --port 8000`.
 
 ## Komunikace a stav
 

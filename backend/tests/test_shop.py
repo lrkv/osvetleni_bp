@@ -4,15 +4,16 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from config_fixtures import sample_settings
 from algorithm.shop import Shop
-from configurate import load_settings
+
 from service import LightingService
 from events import upcoming_events
 
 
 class ShopTests(unittest.TestCase):
     def test_custom_times_flow_from_settings_to_outputs_and_forecast(self):
-        settings = load_settings()
+        settings = sample_settings()
         settings["light"]["shop"] = {"opening_time": "09:15", "closing_time": "17:45"}
         service = LightingService(settings)
         manager = service.manager
@@ -47,7 +48,7 @@ class ShopTests(unittest.TestCase):
                                  ("7:00", "19:00"), (700, "19:00"),
                                  ("07:00", None), ("07:00", "07:00")):
             with self.subTest(opening=opening, closing=closing):
-                settings = load_settings()
+                settings = sample_settings()
                 settings["light"]["shop"] = {"opening_time": opening, "closing_time": closing}
                 with self.assertRaises(ValueError):
                     LightingService(settings)

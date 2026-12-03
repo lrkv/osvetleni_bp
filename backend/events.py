@@ -5,9 +5,9 @@ import math
 
 
 
-def fixed_changes(algorithm, now, sunrise, sunset):
+def fixed_changes(algorithm, now, sunrise, sunset, *, config_dir):
     from configurate import ConfigManager, load_settings
-    instance = ConfigManager.from_settings(load_settings()["light"]).algorithm_for({"id": 0, "algorithm": algorithm})
+    instance = ConfigManager.from_settings(load_settings(config_dir)["light"]).algorithm_for({"id": 0, "algorithm": algorithm})
     return instance.fixed_changes(now, sunrise, sunset) if instance else []
 
 

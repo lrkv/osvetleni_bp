@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from configurate import SUPPORTED_ALGORITHMS, load_settings
+from configurate import SUPPORTED_ALGORITHMS
 from service import LightingService
 
 
@@ -14,10 +14,10 @@ class UpdateRequest(BaseModel):
     new_algorithm: str
 
 
-def create_app(settings=None):
+def create_app(settings):
     @asynccontextmanager
     async def lifespan(app):
-        service = LightingService(settings if settings is not None else load_settings())
+        service = LightingService(settings)
         app.state.service = service
         await service.start()
         try:
@@ -81,6 +81,3 @@ def create_app(settings=None):
                 pass
 
     return app
-
-
-app = create_app()

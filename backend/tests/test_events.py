@@ -6,9 +6,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config_fixtures import make_manager, make_corridor
+from config_fixtures import make_manager, make_corridor, sample_settings, TEST_CONFIG
 from algorithms import _HouseholdState
-from configurate import load_settings
+
 from events import upcoming_events, fixed_changes
 from service import LightingService
 
@@ -25,13 +25,13 @@ class EventTests(unittest.TestCase):
         return manager
 
     def test_fixed_boundaries_include_next_day(self):
-        changes = fixed_changes("prodejna", NOW, "6:00", "20:00")
+        changes = fixed_changes("prodejna", NOW, "6:00", "20:00", config_dir=TEST_CONFIG)
         self.assertEqual(changes, [(NOW.replace(hour=19, minute=0), False),
                                   ((NOW + timedelta(days=1)).replace(hour=7, minute=0), True)])
-        changes = fixed_changes("drazni_osvetleni", NOW, "6:00", "20:00")
+        changes = fixed_changes("drazni_osvetleni", NOW, "6:00", "20:00", config_dir=TEST_CONFIG)
         self.assertEqual([(at.strftime("%H:%M:%S"), on) for at, on in changes],
                          [("20:15:00", True), ("05:45:00", False)])
-        street = fixed_changes("poulicni_lampa", NOW, "6:00", "20:00")
+        street = fixed_changes("poulicni_lampa", NOW, "6:00", "20:00", config_dir=TEST_CONFIG)
         self.assertEqual(street[1][0].strftime("%H:%M:%S"), "07:00:01")
 
     def test_real_and_model_events_sort_without_mutating_schedules_or_rng(self):
@@ -82,7 +82,7 @@ class EventTests(unittest.TestCase):
 
     def test_initial_subscription_contains_events_and_changes_have_separate_message(self):
         import json
-        settings = load_settings()
+        settings = sample_settings()
         settings["hjop"]["enabled"] = False
         service = LightingService(settings)
         service.recalculate()
@@ -96,9 +96,9 @@ class EventTests(unittest.TestCase):
         from algorithms import evaluate_algorithm
         for time, expected in (("23:59:59", 1), ("00:00:00", 0), ("00:01:00", 1), ("00:02:00", 0)):
             now = datetime.fromisoformat("2026-10-30T" + time)
-            self.assertEqual(evaluate_algorithm("minuta", now=now), expected)
+            self.assertEqual(evaluate_algorithm("minuta", now=now, config_dir=TEST_CONFIG), expected)
         now = NOW.replace(hour=23, minute=59, second=50)
-        changes = fixed_changes("minuta", now, "6:00", "20:00")
+        changes = fixed_changes("minuta", now, "6:00", "20:00", config_dir=TEST_CONFIG)
         self.assertEqual([(at.strftime("%H:%M:%S"), on) for at, on in changes], [("00:00:00", False), ("00:01:00", True)])
         self.assertEqual(changes[0][0].date(), (now + timedelta(days=1)).date())
 

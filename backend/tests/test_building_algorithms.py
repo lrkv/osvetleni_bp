@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config_fixtures import make_manager, make_corridor
+from config_fixtures import make_manager, make_corridor, sample_settings, TEST_CONFIG
 from algorithms import evaluate_algorithm
 from configurate import SUPPORTED_ALGORITHMS, load_settings
 from service import LightingService
@@ -15,7 +15,7 @@ class BuildingAlgorithmsTests(unittest.TestCase):
     def at(self, algorithm, time, sunrise="5:32", sunset="20:09"):
         with patch("algorithms.datetime", wraps=datetime) as clock:
             clock.now.return_value = datetime.fromisoformat("2026-10-25T" + time)
-            return evaluate_algorithm(algorithm, sunrise, sunset)
+            return evaluate_algorithm(algorithm, sunrise, sunset, config_dir=TEST_CONFIG)
 
     def test_prodejna_boundaries(self):
         for time, expected in (("06:59:59", 0), ("07:00:00", 1),
@@ -112,7 +112,7 @@ class CorridorTests(unittest.TestCase):
             self.assertEqual(manager._corridors[2].deadline, 120)
 
     def test_pause_range_is_configurable_and_validated(self):
-        settings = load_settings()
+        settings = sample_settings()
         settings["light"]["corridor"].update({"pause_min_seconds": 90, "pause_max_seconds": 180})
         service = LightingService(settings)
         self.assertEqual(service.manager.corridor_pause_min, 90)

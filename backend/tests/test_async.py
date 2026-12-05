@@ -14,7 +14,7 @@ from mtb import DaemonClient
 from service import LightingService
 
 
-def fixture_settings(profile="lrkvttt"):
+def fixture_settings(profile="lrkvtt"):
     settings = load_settings(Path(__file__).resolve().parents[1] / "config" / profile)
     settings["hjop"]["enabled"] = False
     return settings

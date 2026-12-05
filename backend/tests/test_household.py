@@ -138,7 +138,7 @@ class HouseholdTests(unittest.TestCase):
 
 class HouseholdIntegrationTests(unittest.TestCase):
     def test_all_groups_and_modules_share_one_target_and_publish_state(self):
-        settings = load_settings(Path(__file__).resolve().parents[1] / "config" / "lrkvttt")
+        settings = load_settings(Path(__file__).resolve().parents[1] / "config" / "lrkvtt")
         settings["light"]["household"].update({"min_on_seconds": 45, "max_on_seconds": 90, "min_off_seconds": 35})
         service = LightingService(settings)
         manager = service.manager
@@ -242,7 +242,7 @@ class ConfigurableScheduleTests(unittest.TestCase):
                 self.assertAlmostEqual(schedule.ratio(now), configured_ratio(now))
 
     def test_custom_yaml_schedule_reaches_output_calculation(self):
-        settings = load_settings(Path(__file__).resolve().parents[1] / "config" / "lrkvttt")
+        settings = load_settings(Path(__file__).resolve().parents[1] / "config" / "lrkvtt")
         settings["light"]["household"]["schedule"] = [{"time": "00:00", "percent": 25}]
         service = LightingService(settings)
         service.manager.items_by_id.clear()

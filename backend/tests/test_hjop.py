@@ -94,7 +94,7 @@ class ClockTests(unittest.TestCase):
         system_time.now.return_value = datetime(2026, 10, 30, 22, 0)
         settings = sample_settings()
         settings["hjop"]["enabled"] = True
-        settings["configurate"] = str(Path(__file__).resolve().parents[1] / "config/lrkvttt/layout.yaml")
+        settings["configurate"] = str(Path(__file__).resolve().parents[1] / "config/lrkvtt/layout.yaml")
         service = LightingService(settings)
         service.manager.items_by_id = {
             1: {"id": 1, "name": "Shop", "address": "1:0", "algorithm": "prodejna"},
@@ -154,7 +154,7 @@ class ClockTests(unittest.TestCase):
     def test_corridor_durations_stay_real_seconds(self):
         settings = sample_settings()
         settings["hjop"]["enabled"] = True
-        settings["configurate"] = str(Path(__file__).resolve().parents[1] / "config/lrkvttt/layout.yaml")
+        settings["configurate"] = str(Path(__file__).resolve().parents[1] / "config/lrkvtt/layout.yaml")
         service = LightingService(settings)
         service.manager.items_by_id = {
             1: {"id": 1, "name": "Hall", "address": "1:0", "algorithm": "chodba"},

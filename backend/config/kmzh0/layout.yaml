@@ -1,7 +1,6 @@
-layout_name: "Klub modelářů železnic Brno"
-location: "Dukelská"
-version: "0.0"
-note: "TEST na modulu 1 - 16 výstupů - Verze na výstavu listopad 2026"
+layout_name: "Kolejiště H0 KMŽ Brno I"
+location: "Dukelská třída 59b, Brno"
+note: ""
 
 groups:
   - name: "Hlinky"
